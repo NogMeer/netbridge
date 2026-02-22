@@ -11,8 +11,8 @@ class LinuxBuilder(Builder):
         self.framework_dir = os.path.join(self.lib_dir, "linux_so")
         delete_dir_if_exists(self.framework_dir)
         create_dir_if_not_exists(self.framework_dir)
-        self.lib_file = "libXray.so"
-        self.lib_header_file = "libXray.h"
+        self.lib_file = "libNetbridge.so"
+        self.lib_header_file = "libNetbridge.h"
 
     def before_build(self):
         super().before_build()

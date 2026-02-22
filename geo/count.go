@@ -7,7 +7,7 @@ import (
 	"path"
 	"sort"
 
-	"github.com/xtls/libxray/nodep"
+	"github.com/nogmeer/netbridge/nodep"
 	"github.com/xtls/xray-core/app/router"
 	"google.golang.org/protobuf/proto"
 )

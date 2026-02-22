@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"os"
 
-	"github.com/xtls/libxray/dns"
-	"github.com/xtls/libxray/xray"
+	"github.com/nogmeer/netbridge/dns"
+	"github.com/nogmeer/netbridge/xray"
 )
 
 type runXrayConfig struct {

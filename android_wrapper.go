@@ -1,33 +1,33 @@
 //go:build android
 
-package libXray
+package netbridge
 
 import (
-	c "github.com/xtls/libxray/controller"
-	"github.com/xtls/libxray/dns"
+	c "github.com/nogmeer/netbridge/controller"
+	"github.com/nogmeer/netbridge/dns"
 )
 
-type DialerController interface {
+type SocketController interface {
 	ProtectFd(int) bool
 }
 
-func InitDns(controller DialerController, server string) {
+func SetupResolver(controller SocketController, server string) {
 	dns.InitDns(server, func(fd uintptr) {
 		controller.ProtectFd(int(fd))
 	})
 }
 
-func ResetDns() {
+func ClearResolver() {
 	dns.ResetDns()
 }
 
-func RegisterDialerController(controller DialerController) {
+func RegisterSocketDialer(controller SocketController) {
 	c.RegisterDialerController(func(fd uintptr) {
 		controller.ProtectFd(int(fd))
 	})
 }
 
-func RegisterListenerController(controller DialerController) {
+func RegisterSocketListener(controller SocketController) {
 	c.RegisterListenerController(func(fd uintptr) {
 		controller.ProtectFd(int(fd))
 	})

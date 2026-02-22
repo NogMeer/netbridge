@@ -11,8 +11,8 @@ class WindowsBuilder(Builder):
         self.framework_dir = os.path.join(self.lib_dir, "windows_dll")
         delete_dir_if_exists(self.framework_dir)
         create_dir_if_not_exists(self.framework_dir)
-        self.lib_file = "libXray.dll"
-        self.lib_header_file = "libXray.h"
+        self.lib_file = "libNetbridge.dll"
+        self.lib_header_file = "libNetbridge.h"
         self.bin_file = "xray.exe"
 
     def before_build(self):

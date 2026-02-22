@@ -11,8 +11,8 @@ from app.cmd import (
 
 XRAY_CORE_REPO = "https://github.com/XTLS/Xray-core.git"
 XRAY_CORE_VERSION = "v26.2.6"
-XRAY_CORE_DIR_NAME = "Xray-core-libXray"
-LIBXRAY_MOD_NAME = "github.com/xtls/libxray"
+XRAY_CORE_DIR_NAME = "Xray-core-netbridge"
+LIBXRAY_MOD_NAME = "github.com/nogmeer/netbridge"
 
 
 class Builder(object):
@@ -123,7 +123,7 @@ class Builder(object):
             lines = f.readlines()
             for line in lines:
                 new_line = line
-                if re.match(r"^package\s+libXray", line):
+                if re.match(r"^package\s+netbridge", line):
                     new_line = "package main\n"
                 new_lines.append(new_line)
         with open(file_path, "w") as f:
@@ -155,7 +155,7 @@ class Builder(object):
             for line in lines:
                 new_line = line
                 if re.match(r"^package\s+main", line):
-                    new_line = "package libXray\n"
+                    new_line = "package netbridge\n"
                 new_lines.append(new_line)
         with open(file_path, "w") as f:
             f.writelines(new_lines)

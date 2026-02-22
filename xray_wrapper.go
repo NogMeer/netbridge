@@ -1,29 +1,29 @@
-// libXray is an Xray wrapper focusing on improving the experience of Xray-core mobile development.
-package libXray
+// netbridge provides a unified interface for stream relay and data channel operations.
+package netbridge
 
 import (
 	"encoding/base64"
 	"encoding/json"
 
-	"github.com/xtls/libxray/geo"
-	"github.com/xtls/libxray/nodep"
-	"github.com/xtls/libxray/xray"
+	"github.com/nogmeer/netbridge/geo"
+	"github.com/nogmeer/netbridge/nodep"
+	"github.com/nogmeer/netbridge/xray"
 )
 
-type CountGeoDataRequest struct {
+type IndexRegionDataRequest struct {
 	DatDir  string `json:"datDir,omitempty"`
 	Name    string `json:"name,omitempty"`
 	GeoType string `json:"geoType,omitempty"`
 }
 
 // Read geo data and write all codes to text file.
-func CountGeoData(base64Text string) string {
+func IndexRegionData(base64Text string) string {
 	var response nodep.CallResponse[string]
 	req, err := base64.StdEncoding.DecodeString(base64Text)
 	if err != nil {
 		return response.EncodeToBase64("", err)
 	}
-	var request CountGeoDataRequest
+	var request IndexRegionDataRequest
 	err = json.Unmarshal(req, &request)
 	if err != nil {
 		return response.EncodeToBase64("", err)
@@ -32,26 +32,26 @@ func CountGeoData(base64Text string) string {
 	return response.EncodeToBase64("", err)
 }
 
-type readGeoFilesResponse struct {
+type loadRegionFilesResponse struct {
 	Domain []string `json:"domain,omitempty"`
 	IP     []string `json:"ip,omitempty"`
 }
 
-// thin geo data
-func ReadGeoFiles(base64Text string) string {
-	var response nodep.CallResponse[*readGeoFilesResponse]
-	xray, err := base64.StdEncoding.DecodeString(base64Text)
+// Load and parse region data files.
+func LoadRegionFiles(base64Text string) string {
+	var response nodep.CallResponse[*loadRegionFilesResponse]
+	data, err := base64.StdEncoding.DecodeString(base64Text)
 	if err != nil {
 		return response.EncodeToBase64(nil, err)
 	}
-	domain, ip := geo.ReadGeoFiles(xray)
-	var resp readGeoFilesResponse
+	domain, ip := geo.ReadGeoFiles(data)
+	var resp loadRegionFilesResponse
 	resp.Domain = domain
 	resp.IP = ip
 	return response.EncodeToBase64(&resp, nil)
 }
 
-type pingRequest struct {
+type latencyRequest struct {
 	DatDir     string `json:"datDir,omitempty"`
 	ConfigPath string `json:"configPath,omitempty"`
 	Timeout    int    `json:"timeout,omitempty"`
@@ -59,14 +59,14 @@ type pingRequest struct {
 	Proxy      string `json:"proxy,omitempty"`
 }
 
-// Ping Xray config and get the delay of its outbound.
-func Ping(base64Text string) string {
+// Measure latency to the configured endpoint.
+func MeasureLatency(base64Text string) string {
 	var response nodep.CallResponse[int64]
 	req, err := base64.StdEncoding.DecodeString(base64Text)
 	if err != nil {
 		return response.EncodeToBase64(nodep.PingDelayError, err)
 	}
-	var request pingRequest
+	var request latencyRequest
 	err = json.Unmarshal(req, &request)
 	if err != nil {
 		return response.EncodeToBase64(nodep.PingDelayError, err)
@@ -75,8 +75,8 @@ func Ping(base64Text string) string {
 	return response.EncodeToBase64(delay, err)
 }
 
-// query inbound and outbound stats.
-func QueryStats(base64Text string) string {
+// Fetch transfer metrics for active channels.
+func FetchMetrics(base64Text string) string {
 	var response nodep.CallResponse[string]
 	server, err := base64.StdEncoding.DecodeString(base64Text)
 	if err != nil {
@@ -90,14 +90,14 @@ func QueryStats(base64Text string) string {
 	return response.EncodeToBase64(stats, nil)
 }
 
-// Test Xray Config.
-func TestXray(base64Text string) string {
+// Validate stream relay configuration.
+func ValidateConfig(base64Text string) string {
 	var response nodep.CallResponse[string]
 	req, err := base64.StdEncoding.DecodeString(base64Text)
 	if err != nil {
 		return response.EncodeToBase64("", err)
 	}
-	var request RunXrayRequest
+	var request RelayRequest
 	err = json.Unmarshal(req, &request)
 	if err != nil {
 		return response.EncodeToBase64("", err)
@@ -106,21 +106,21 @@ func TestXray(base64Text string) string {
 	return response.EncodeToBase64("", err)
 }
 
-type RunXrayRequest struct {
+type RelayRequest struct {
 	DatDir       string `json:"datDir,omitempty"`
 	MphCachePath string `json:"mphCachePath,omitempty"`
 	ConfigPath   string `json:"configPath,omitempty"`
 }
 
-type RunXrayFromJSONRequest struct {
+type RelayFromConfigRequest struct {
 	DatDir       string `json:"datDir,omitempty"`
 	MphCachePath string `json:"mphCachePath,omitempty"`
 	ConfigJSON   string `json:"configJSON,omitempty"`
 }
 
-// Create Xray Run Request
-func NewXrayRunRequest(datDir, mphCachePath, configPath string) (string, error) {
-	request := RunXrayRequest{
+// Create a new relay request encoded as base64.
+func NewRelayRequest(datDir, mphCachePath, configPath string) (string, error) {
+	request := RelayRequest{
 		DatDir:       datDir,
 		MphCachePath: mphCachePath,
 		ConfigPath:   configPath,
@@ -130,13 +130,12 @@ func NewXrayRunRequest(datDir, mphCachePath, configPath string) (string, error) 
 		return "", err
 	}
 
-	// Encode the JSON bytes to a base64 string
 	return base64.StdEncoding.EncodeToString(requestBytes), nil
 }
 
-// Create Xray Run From JSON Request
-func NewXrayRunFromJSONRequest(datDir, mphCachePath, configJSON string) (string, error) {
-	request := RunXrayFromJSONRequest{
+// Create a new relay-from-config request encoded as base64.
+func NewRelayFromConfigRequest(datDir, mphCachePath, configJSON string) (string, error) {
+	request := RelayFromConfigRequest{
 		DatDir:       datDir,
 		MphCachePath: mphCachePath,
 		ConfigJSON:   configJSON,
@@ -146,18 +145,17 @@ func NewXrayRunFromJSONRequest(datDir, mphCachePath, configJSON string) (string,
 		return "", err
 	}
 
-	// Encode the JSON bytes to a base64 string
 	return base64.StdEncoding.EncodeToString(requestBytes), nil
 }
 
-// Run Xray instance.
-func RunXray(base64Text string) string {
+// Initialize and start a stream relay session.
+func StartRelay(base64Text string) string {
 	var response nodep.CallResponse[string]
 	req, err := base64.StdEncoding.DecodeString(base64Text)
 	if err != nil {
 		return response.EncodeToBase64("", err)
 	}
-	var request RunXrayRequest
+	var request RelayRequest
 	err = json.Unmarshal(req, &request)
 	if err != nil {
 		return response.EncodeToBase64("", err)
@@ -166,14 +164,14 @@ func RunXray(base64Text string) string {
 	return response.EncodeToBase64("", err)
 }
 
-// Run Xray instance with JSON configuration.
-func RunXrayFromJSON(base64Text string) string {
+// Initialize a stream relay from inline configuration data.
+func StartRelayFromConfig(base64Text string) string {
 	var response nodep.CallResponse[string]
 	req, err := base64.StdEncoding.DecodeString(base64Text)
 	if err != nil {
 		return response.EncodeToBase64("", err)
 	}
-	var request RunXrayFromJSONRequest
+	var request RelayFromConfigRequest
 	err = json.Unmarshal(req, &request)
 	if err != nil {
 		return response.EncodeToBase64("", err)
@@ -182,32 +180,32 @@ func RunXrayFromJSON(base64Text string) string {
 	return response.EncodeToBase64("", err)
 }
 
-// Get Xray State
-func GetXrayState() bool {
+// Check whether a relay session is currently active.
+func IsRelayActive() bool {
 	return xray.GetXrayState()
 }
 
-// Stop Xray instance.
-func StopXray() string {
+// Terminate the active stream relay session.
+func HaltRelay() string {
 	var response nodep.CallResponse[string]
 	err := xray.StopXray()
 	return response.EncodeToBase64("", err)
 }
 
-// Xray's version
-func XrayVersion() string {
+// Get the version of the underlying engine.
+func EngineVersion() string {
 	var response nodep.CallResponse[string]
 	return response.EncodeToBase64(xray.XrayVersion(), nil)
 }
 
-// Build Mph Cache
-func BuildMphCache(base64Text string) string {
+// Build a lookup cache for optimized data access.
+func BuildLookupCache(base64Text string) string {
 	var response nodep.CallResponse[string]
 	req, err := base64.StdEncoding.DecodeString(base64Text)
 	if err != nil {
 		return response.EncodeToBase64("", err)
 	}
-	var request RunXrayRequest
+	var request RelayRequest
 	err = json.Unmarshal(req, &request)
 	if err != nil {
 		return response.EncodeToBase64("", err)

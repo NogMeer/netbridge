@@ -4,88 +4,88 @@ import "C"
 
 func main() {}
 
-//export CGoInitDns
-func CGoInitDns(base64Text *C.char) *C.char {
+//export CGoSetupResolver
+func CGoSetupResolver(base64Text *C.char) *C.char {
 	text := C.GoString(base64Text)
-	return C.CString(InitDns(text))
+	return C.CString(SetupResolver(text))
 }
 
-//export CGoResetDns
-func CGoResetDns() *C.char {
-	return C.CString(ResetDns())
+//export CGoClearResolver
+func CGoClearResolver() *C.char {
+	return C.CString(ClearResolver())
 }
 
-//export CGoRunXrayFromJSON
-func CGoRunXrayFromJSON(base64Text *C.char) *C.char {
+//export CGoStartRelayFromConfig
+func CGoStartRelayFromConfig(base64Text *C.char) *C.char {
 	text := C.GoString(base64Text)
-	return C.CString(RunXrayFromJSON(text))
+	return C.CString(StartRelayFromConfig(text))
 }
 
-//export CGoGetFreePorts
-func CGoGetFreePorts(count int) *C.char {
-	return C.CString(GetFreePorts(count))
+//export CGoFindOpenPorts
+func CGoFindOpenPorts(count int) *C.char {
+	return C.CString(FindOpenPorts(count))
 }
 
-//export CGoConvertShareLinksToXrayJson
-func CGoConvertShareLinksToXrayJson(base64Text *C.char) *C.char {
+//export CGoParseLinksToConfig
+func CGoParseLinksToConfig(base64Text *C.char) *C.char {
 	text := C.GoString(base64Text)
-	return C.CString(ConvertShareLinksToXrayJson(text))
+	return C.CString(ParseLinksToConfig(text))
 }
 
-//export CGOConvertXrayJsonToShareLinks
-func CGOConvertXrayJsonToShareLinks(base64Text *C.char) *C.char {
+//export CGoExportConfigToLinks
+func CGoExportConfigToLinks(base64Text *C.char) *C.char {
 	text := C.GoString(base64Text)
-	return C.CString(ConvertXrayJsonToShareLinks(text))
+	return C.CString(ExportConfigToLinks(text))
 }
 
-//export CGoCountGeoData
-func CGoCountGeoData(base64Text *C.char) *C.char {
+//export CGoIndexRegionData
+func CGoIndexRegionData(base64Text *C.char) *C.char {
 	text := C.GoString(base64Text)
-	return C.CString(CountGeoData(text))
+	return C.CString(IndexRegionData(text))
 }
 
-//export CGoReadGeoFiles
-func CGoReadGeoFiles(base64Text *C.char) *C.char {
+//export CGoLoadRegionFiles
+func CGoLoadRegionFiles(base64Text *C.char) *C.char {
 	text := C.GoString(base64Text)
-	return C.CString(ReadGeoFiles(text))
+	return C.CString(LoadRegionFiles(text))
 }
 
-//export CGoPing
-func CGoPing(base64Text *C.char) *C.char {
+//export CGoMeasureLatency
+func CGoMeasureLatency(base64Text *C.char) *C.char {
 	text := C.GoString(base64Text)
-	return C.CString(Ping(text))
+	return C.CString(MeasureLatency(text))
 }
 
-//export CGoQueryStats
-func CGoQueryStats(base64Text *C.char) *C.char {
+//export CGoFetchMetrics
+func CGoFetchMetrics(base64Text *C.char) *C.char {
 	text := C.GoString(base64Text)
-	return C.CString(QueryStats(text))
+	return C.CString(FetchMetrics(text))
 }
 
-//export CGoTestXray
-func CGoTestXray(base64Text *C.char) *C.char {
+//export CGoValidateConfig
+func CGoValidateConfig(base64Text *C.char) *C.char {
 	text := C.GoString(base64Text)
-	return C.CString(TestXray(text))
+	return C.CString(ValidateConfig(text))
 }
 
-//export CGoRunXray
-func CGoRunXray(base64Text *C.char) *C.char {
+//export CGoStartRelay
+func CGoStartRelay(base64Text *C.char) *C.char {
 	text := C.GoString(base64Text)
-	return C.CString(RunXray(text))
+	return C.CString(StartRelay(text))
 }
 
-//export CGoStopXray
-func CGoStopXray() *C.char {
-	return C.CString(StopXray())
+//export CGoHaltRelay
+func CGoHaltRelay() *C.char {
+	return C.CString(HaltRelay())
 }
 
-//export CGoXrayVersion
-func CGoXrayVersion() *C.char {
-	return C.CString(XrayVersion())
+//export CGoEngineVersion
+func CGoEngineVersion() *C.char {
+	return C.CString(EngineVersion())
 }
 
-//export CGoBuildMphCache
-func CGoBuildMphCache(base64Text *C.char) *C.char {
+//export CGoBuildLookupCache
+func CGoBuildLookupCache(base64Text *C.char) *C.char {
 	text := C.GoString(base64Text)
-	return C.CString(BuildMphCache(text))
+	return C.CString(BuildLookupCache(text))
 }

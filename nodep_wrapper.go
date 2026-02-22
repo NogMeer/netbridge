@@ -1,50 +1,49 @@
-package libXray
+package netbridge
 
 import (
 	"encoding/base64"
 
-	"github.com/xtls/libxray/nodep"
-	"github.com/xtls/libxray/share"
+	"github.com/nogmeer/netbridge/nodep"
+	"github.com/nogmeer/netbridge/share"
 	"github.com/xtls/xray-core/infra/conf"
 )
 
-type getFreePortsResponse struct {
+type openPortsResponse struct {
 	Ports []int `json:"ports,omitempty"`
 }
 
-// Wrapper of nodep.GetFreePorts
-// count means how many ports you need.
-func GetFreePorts(count int) string {
-	var response nodep.CallResponse[*getFreePortsResponse]
-	ports, err := nodep.GetFreePorts(count)
+// Find available network ports.
+// quantity specifies how many ports are needed.
+func FindOpenPorts(quantity int) string {
+	var response nodep.CallResponse[*openPortsResponse]
+	ports, err := nodep.GetFreePorts(quantity)
 	if err != nil {
 		return response.EncodeToBase64(nil, err)
 	}
-	var res getFreePortsResponse
+	var res openPortsResponse
 	res.Ports = ports
 	return response.EncodeToBase64(&res, nil)
 }
 
-// Convert share text to XrayJson
-// support XrayJson, v2rayN plain text, v2rayN base64 text, Clash.Meta yaml
-func ConvertShareLinksToXrayJson(base64Text string) string {
+// Parse share links into stream relay configuration.
+// Supports various formats including plain text, base64, and YAML.
+func ParseLinksToConfig(base64Text string) string {
 	var response nodep.CallResponse[*conf.Config]
 	links, err := base64.StdEncoding.DecodeString(base64Text)
 	if err != nil {
 		return response.EncodeToBase64(nil, err)
 	}
-	xrayJson, err := share.ConvertShareLinksToXrayJson(string(links))
-	return response.EncodeToBase64(xrayJson, err)
+	config, err := share.ConvertShareLinksToXrayJson(string(links))
+	return response.EncodeToBase64(config, err)
 }
 
-// Convert XrayJson to share links.
-// VMess will generate VMessAEAD link.
-func ConvertXrayJsonToShareLinks(base64Text string) string {
+// Export stream relay configuration as share links.
+func ExportConfigToLinks(base64Text string) string {
 	var response nodep.CallResponse[string]
-	xray, err := base64.StdEncoding.DecodeString(base64Text)
+	data, err := base64.StdEncoding.DecodeString(base64Text)
 	if err != nil {
 		return response.EncodeToBase64("", err)
 	}
-	links, err := share.ConvertXrayJsonToShareLinks(xray)
+	links, err := share.ConvertXrayJsonToShareLinks(data)
 	return response.EncodeToBase64(links, err)
 }

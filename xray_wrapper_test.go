@@ -1,4 +1,4 @@
-package libXray
+package netbridge
 
 import (
 	"encoding/base64"
@@ -12,7 +12,6 @@ import (
 
 // writeConfigToFile writes the configuration to a file
 func writeConfigToFile(config map[string]interface{}, path string) error {
-	// Ensure the directory exists
 	dir := filepath.Dir(path)
 	if _, err := os.Stat(dir); os.IsNotExist(err) {
 		err := os.MkdirAll(dir, os.ModePerm)
@@ -21,27 +20,22 @@ func writeConfigToFile(config map[string]interface{}, path string) error {
 		}
 	}
 
-	// Create the configuration file
 	file, err := os.Create(path)
 	if err != nil {
 		return err
 	}
 	defer file.Close()
 
-	// Write the configuration to the file
 	encoder := json.NewEncoder(file)
 	return encoder.Encode(config)
 }
 
-// decodeVmessConfig decodes and unmarshals the VMess configuration from a base64 string
 func decodeVmessConfig(vmess string) (map[string]interface{}, error) {
-	// Decode the VMess configuration from base64
 	decodedVmess, err := base64.StdEncoding.DecodeString(vmess)
 	if err != nil {
 		return nil, err
 	}
 
-	// Unmarshal the decoded string into a map
 	var vmessConfig map[string]interface{}
 	err = json.Unmarshal(decodedVmess, &vmessConfig)
 	if err != nil {
@@ -51,8 +45,7 @@ func decodeVmessConfig(vmess string) (map[string]interface{}, error) {
 	return vmessConfig, nil
 }
 
-// createXrayConfig creates an Xray configuration map based on the VMess configuration
-func createXrayConfig(vmessConfig map[string]interface{}) map[string]interface{} {
+func createTestConfig(vmessConfig map[string]interface{}) map[string]interface{} {
 	return map[string]interface{}{
 		"log": map[string]interface{}{
 			"loglevel": "debug",
@@ -89,144 +82,108 @@ func createXrayConfig(vmessConfig map[string]interface{}) map[string]interface{}
 	}
 }
 
-// base64EncodeRequest encodes a request struct into a base64 string
 func base64EncodeRequest(request interface{}) (string, error) {
-	// Marshal the request struct into JSON bytes
 	requestBytes, err := json.Marshal(request)
 	if err != nil {
 		return "", err
 	}
 
-	// Encode the JSON bytes to a base64 string
 	return base64.StdEncoding.EncodeToString(requestBytes), nil
 }
 
-// handleTestResponse decodes and checks the response from Xray
 func handleTestResponse(response string, t *testing.T) {
-	// Decode the base64 response
 	decoded, err := base64.StdEncoding.DecodeString(response)
 	if err != nil {
 		t.Fatalf("Failed to decode response: %v", err)
 	}
 
-	// Parse the decoded response into a map
 	var result map[string]interface{}
 	if err := json.Unmarshal(decoded, &result); err != nil {
 		t.Fatalf("Failed to parse response JSON: %v", err)
 	}
 
-	// Check if the "success" field is true
 	if success, ok := result["success"].(bool); !ok || !success {
-		t.Fatalf("TestXray failed: %v", response)
+		t.Fatalf("Validation failed: %v", response)
 	}
 
-	t.Log("TestXray passed successfully", string(decoded))
+	t.Log("Test passed successfully", string(decoded))
 }
 
-// TestRunXrayWithVmess tests running Xray with VMess configuration
-func TestRunXrayWithVmess(t *testing.T) {
-	// Example VMess configuration (base64 encoded)
+func TestValidateConfigWithVmess(t *testing.T) {
 	vmess := `xxx`
 
-	// Decode and parse the VMess configuration
 	vmessConfig, err := decodeVmessConfig(vmess)
 	if err != nil {
 		t.Fatalf("Failed to decode VMess: %v", err)
 	}
 
-	// Create an Xray configuration from the VMess configuration
-	xrayConfig := createXrayConfig(vmessConfig)
+	relayConfig := createTestConfig(vmessConfig)
 
-	// Prepare the path for the configuration file
 	projectRoot, _ := filepath.Abs(".")
-	configPath := filepath.Join(projectRoot, "config", "xray_config_test.json")
+	configPath := filepath.Join(projectRoot, "config", "relay_config_test.json")
 
-	// Write the Xray configuration to a file
-	err = writeConfigToFile(xrayConfig, configPath)
+	err = writeConfigToFile(relayConfig, configPath)
 	if err != nil {
-		t.Fatalf("Failed to write Xray config: %v", err)
+		t.Fatalf("Failed to write config: %v", err)
 	}
 
-	// Create a request for testing Xray
 	datDir := filepath.Join(projectRoot, "dat")
-	request := RunXrayRequest{
+	request := RelayRequest{
 		DatDir:     datDir,
 		ConfigPath: configPath,
 	}
 
-	// Encode the request to base64
 	base64Request, err := base64EncodeRequest(request)
 	if err != nil {
 		t.Fatalf("Failed to encode request: %v", err)
 	}
 
-	// Call TestXray with the base64-encoded request
-	response := TestXray(base64Request)
+	response := ValidateConfig(base64Request)
 
-	// Handle and check the response
 	handleTestResponse(response, t)
 }
 
-// TestRunXray tests running Xray with a VMess configuration for real-world usage
-func TestRunXray(t *testing.T) {
-	// Example VMess configuration (same as in the previous test)
+func TestStartRelay(t *testing.T) {
 	vmess := `xxx`
 
-	// Decode and parse the VMess configuration
 	vmessConfig, err := decodeVmessConfig(vmess)
 	if err != nil {
 		t.Fatalf("Failed to decode VMess: %v", err)
 	}
 
-	// Create an Xray configuration from the VMess configuration
-	xrayConfig := createXrayConfig(vmessConfig)
+	relayConfig := createTestConfig(vmessConfig)
 
-	// Prepare the path for the configuration file
 	projectRoot, _ := filepath.Abs(".")
-	configPath := filepath.Join(projectRoot, "config", "xray_config_run.json")
+	configPath := filepath.Join(projectRoot, "config", "relay_config_run.json")
 
-	// Write the Xray configuration to a file
-	err = writeConfigToFile(xrayConfig, configPath)
+	err = writeConfigToFile(relayConfig, configPath)
 	if err != nil {
-		t.Fatalf("Failed to write Xray config: %v", err)
+		t.Fatalf("Failed to write config: %v", err)
 	}
 
-	// Create a request for running Xray
 	datDir := filepath.Join(projectRoot, "dat")
-	runRequest := RunXrayRequest{
+	runRequest := RelayRequest{
 		DatDir:     datDir,
-		ConfigPath: configPath, // Set max memory limit for Xray
+		ConfigPath: configPath,
 	}
 
-	// Encode the request to base64
 	base64Request, err := base64EncodeRequest(runRequest)
 	if err != nil {
 		t.Fatalf("Failed to encode request: %v", err)
 	}
 
-	// Call RunXray with the base64-encoded request
-	response := RunXray(base64Request)
+	response := StartRelay(base64Request)
 
-	// Handle and check the response
 	handleTestResponse(response, t)
 }
 
-// TestXrayVersion tests the XrayVersion function.
-func TestXrayVersion(t *testing.T) {
-	// Call the XrayVersion function
-	version := XrayVersion()
+func TestEngineVersion(t *testing.T) {
+	version := EngineVersion()
 
-	// Decode the base64 response to get the version string
 	decodedVersion, err := base64.StdEncoding.DecodeString(version)
 	assert.NoError(t, err, "Failed to decode the version string")
 
-	// Check that the decoded version is not empty
-	assert.NotEmpty(t, decodedVersion, "Xray version should not be empty")
+	assert.NotEmpty(t, decodedVersion, "Engine version should not be empty")
 
-	// Log the decoded version for visibility
-	t.Log("Xray Version: ", string(decodedVersion))
-
-	// Optionally, you could assert against the expected version if known
-	// expectedVersion := "some_expected_version_string"
-	// assert.Equal(t, expectedVersion, string(decodedVersion), "Xray version mismatch")
+	t.Log("Engine Version: ", string(decodedVersion))
 }

@@ -14,7 +14,7 @@ class AndroidBuilder(Builder):
     def build(self):
         self.before_build()
 
-        clean_files = ["libXray-sources.jar", "libXray.aar"]
+        clean_files = ["netbridge-sources.jar", "netbridge.aar"]
         self.clean_lib_files(clean_files)
         os.chdir(self.lib_dir)
         # keep same with flutter

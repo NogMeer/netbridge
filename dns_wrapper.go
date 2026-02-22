@@ -1,24 +1,24 @@
 //go:build !android
 
-package libXray
+package netbridge
 
 import (
 	"encoding/base64"
 	"encoding/json"
 
-	"github.com/xtls/libxray/dns"
-	"github.com/xtls/libxray/nodep"
+	"github.com/nogmeer/netbridge/dns"
+	"github.com/nogmeer/netbridge/nodep"
 )
 
-type InitDnsRequest struct {
+type ResolverRequest struct {
 	Dns        string `json:"dns,omitempty"`
 	DeviceName string `json:"deviceName,omitempty"`
 }
 
-// Init Dns Request
-func NewInitDnsRequest(dns, deviceName string) (string, error) {
-	request := InitDnsRequest{
-		Dns:        dns,
+// Create a new resolver request encoded as base64.
+func NewResolverRequest(dnsAddr, deviceName string) (string, error) {
+	request := ResolverRequest{
+		Dns:        dnsAddr,
 		DeviceName: deviceName,
 	}
 
@@ -26,18 +26,17 @@ func NewInitDnsRequest(dns, deviceName string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	// Encode the JSON bytes to a base64 string
 	return base64.StdEncoding.EncodeToString(requestBytes), nil
 }
 
-// Init Dns.
-func InitDns(base64Text string) string {
+// Setup the name resolver with the given configuration.
+func SetupResolver(base64Text string) string {
 	var response nodep.CallResponse[string]
 	req, err := base64.StdEncoding.DecodeString(base64Text)
 	if err != nil {
 		return response.EncodeToBase64("", err)
 	}
-	var request InitDnsRequest
+	var request ResolverRequest
 	err = json.Unmarshal(req, &request)
 	if err != nil {
 		return response.EncodeToBase64("", err)
@@ -46,7 +45,8 @@ func InitDns(base64Text string) string {
 	return response.EncodeToBase64("", err)
 }
 
-func ResetDns() string {
+// Clear the name resolver configuration.
+func ClearResolver() string {
 	var response nodep.CallResponse[string]
 	dns.ResetDns()
 	return response.EncodeToBase64("", nil)
